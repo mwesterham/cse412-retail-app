@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # The repo declares no Node version (no engines/.nvmrc); 22 is our choice.
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies from the lockfile
+        run: npm ci
+
+      # The repo has no build, lint or test scripts. server.js connects to
+      # Postgres when loaded, so files are only parsed, never run.
+      - name: Syntax check (parse only)
+        run: |
+          node --check server.js
+          for f in public/javascripts/*.js; do node --check "$f"; done
+
+      - name: Dependencies load
+        run: node -e "require('express'); require('pg'); console.log('deps load')"
