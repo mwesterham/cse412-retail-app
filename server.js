@@ -10,10 +10,12 @@ const client = new Client({
   password: 'postgres',
   port: 4444,
 });
-client.connect(function(err) {
-  if (err) console.log(err);
-  else console.log("Connected!");
-});
+if (require.main === module) {
+  client.connect(function(err) {
+    if (err) console.log(err);
+    else console.log("Connected!");
+  });
+}
 
 
 // Set up server
@@ -193,6 +195,10 @@ app.get('/clear_cart', async function (req, res) {
   }
 })
 
-app.listen(port, () => {
-  console.log(`Example app listening at http://localhost:${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Example app listening at http://localhost:${port}`);
+  });
+}
+
+module.exports = { app, client };
