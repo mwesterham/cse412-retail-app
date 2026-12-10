@@ -22,8 +22,7 @@ jobs:
       - name: Install dependencies from the lockfile
         run: npm ci
 
-      # The repo has no build, lint or test scripts. server.js connects to
-      # Postgres when loaded, so files are only parsed, never run.
+      # No build or lint scripts. The syntax check parses server.js and the browser scripts.
       - name: Syntax check (parse only)
         run: |
           node --check server.js
@@ -31,3 +30,6 @@ jobs:
 
       - name: Dependencies load
         run: node -e "require('express'); require('pg'); console.log('deps load')"
+
+      - name: Tests (no database needed)
+        run: npm test
